@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fox Hab - پلتفرم واقعی ویدیو</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* تعریف متغیرهای مدرن برای ارتقای کیفیت کد و یکپارچگی طراحی */
+        :root {
+            --bg-main: #09090b;
+            --bg-card: #141417;
+            --bg-card-hover: #1e1e24;
+            --accent: #ff9800;
+            --accent-hover: #e68900;
+            --accent-glow: rgba(255, 152, 0, 0.2);
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --glass-bg: rgba(20, 20, 23, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            /* انیمیشن فوق‌العاده نرم با تابع حرکتی اختصاصی */
+            --transition-smooth: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body { 
+            background-color: var(--bg-main); 
+            color: var(--text-main); 
+            overflow-x: hidden; 
+        }
+
+        /* استایل پانل شیشه‌ای ارتقا یافته */
+        .glass-panel { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px); 
+            border: 1px solid var(--glass-border); 
+        }
+
+        /* اصلاح چیدمان هدر و فاصله‌ها */
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 14px 24px; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .logo { 
+            font-size: 24px; 
+            font-weight: 800; 
+            color: var(--accent); 
+            text-decoration: none; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            text-shadow: 0 4px 12px var(--accent-glow);
+            transition: var(--transition-smooth);
+        }
+        .logo:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        /* نوار جستجوی هوشمند و نرم */
+        .search-bar { 
+            display: flex; 
+            align-items: center; 
+            width: 40%; 
+            background: rgba(255, 255, 255, 0.04); 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            border-radius: 30px; 
+            padding: 4px 16px; 
+            transition: var(--transition-smooth);
+        }
+        .search-bar:focus-within {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        .search-bar input { 
+            width: 100%; 
+            padding: 8px 6px; 
+            background: transparent; 
+            border: none; 
+            color: white; 
+            outline: none; 
+            font-size: 14px; 
+        }
+        .search-bar button { 
+            background: transparent; 
+            border: none; 
+            color: var(--text-muted); 
+            cursor: pointer; 
+            font-size: 16px; 
+            transition: var(--transition-smooth);
+        }
+        .search-bar button:hover {
+            color: var(--accent);
+            transform: scale(1.1);
+        }
+        
+        .header-actions { display: flex; align-items: center; gap: 16px; }
+        
+        /* دکمه‌های بهبود یافته با انیمیشن ملایم هور */
+        .upload-btn { 
+            background: rgba(255, 152, 0, 0.1); 
+            border: 1px solid rgba(255, 152, 0, 0.25); 
+            color: var(--accent); 
+            padding: 10px 22px; 
+            border-radius: 25px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+            transition: var(--transition-smooth);
+        }
+        .upload-btn:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 4px 15px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+        .upload-btn i { transition: var(--transition-smooth); }
+        .upload-btn:hover i { transform: translateY(-2px); }
+
+        .auth-btn { 
+            background: var(--accent); 
+            border: none; 
+            color: #000; 
+            padding: 10px 22px; 
+            border-radius: 25px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: var(--transition-smooth);
+        }
+        .auth-btn:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 4px 15px var(--accent-glow);
+            transform: translateY(-2px);
+        }
+
+        .container { display: flex; min-height: 100vh; }
+
+        /* سایدبار دسکتاپ مدرن با جابجایی نرم کلیدها */
+        aside { width: 260px; padding: 20px 0; border-left: 1px solid var(--glass-border); }
+        aside a { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding: 14px 28px; 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            font-size: 15px; 
+            transition: var(--transition-smooth); 
+            border-right: 4px solid transparent; 
+        }
+        aside a i { font-size: 18px; width: 22px; text-align: center; transition: var(--transition-smooth); }
+        
+        aside a:hover, aside a.active { 
+            background-color: rgba(255, 255, 255, 0.03); 
+            color: var(--accent); 
+            border-right-color: var(--accent); 
+            padding-right: 32px; /* افکت کشش ملایم منو به جلو */
+        }
+        aside a:hover i, aside a.active i { 
+            color: var(--accent); 
+            transform: scale(1.15) rotate(-5deg); /* چرخش جزیی آیکون ها برای پویایی بیشتر */
+        }
+
+        main { flex-grow: 1; padding: 32px; position: relative; }
+        #page-title { margin-bottom: 28px; font-size: 22px; color: #fff; display: inline-block; padding-bottom: 8px; border-bottom: 3px solid var(--accent); }
+        
+        /* دیسپلی کارت‌های ویدیو */
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 28px; }
+        .video-card { background-color: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.03); cursor: pointer; transition: var(--transition-smooth); position: relative; }
+        .video-card:hover { transform: translateY(-6px); border-color: rgba(255, 152, 0, 0.4); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6); }
+        
+        .thumbnail { width: 100%; height: 170px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; position: relative; }
+        .thumbnail::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.2); transition: var(--transition-smooth); }
+        .video-card:hover .thumbnail::after { background: rgba(0,0,0,0.4); }
+        
+        .thumbnail i.play-icon { font-size: 48px; color: rgba(255, 255, 255, 0); transform: scale(0.7); transition: var(--transition-smooth); z-index: 2; position: absolute; }
+        .video-card:hover i.play-icon { color: rgba(255, 255, 255, 0.9); transform: scale(1); }
+        
+        .duration { position: absolute; bottom: 12px; left: 12px; background-color: rgba(0,0,0,0.85); padding: 4px 8px; border-radius: 6px; font-size: 11px; color: #fff; z-index: 2; font-weight: 600; }
+        .shorts-badge { position: absolute; top: 12px; right: 12px; background: #e91e63; color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; z-index: 10; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 10px rgba(233,30,99,0.3); }
+
+        .video-info { padding: 16px; }
+        .video-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; line-height: 1.5; color: #fff; }
+        .channel-name { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; transition: var(--transition-smooth); }
+        .channel-name:hover { color: var(--accent); }
+        .views-time { font-size: 12px; color: #6e6e76; }
+
+        /* استایل ویدیو پلیر */
+        #video-view { display: none; max-width: 960px; margin: 0 auto; }
+        .back-btn { background: transparent; color: var(--text-muted); border: none; cursor: pointer; font-size: 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; transition: var(--transition-smooth); }
+        .back-btn:hover { color: var(--accent); transform: translateX(-4px); }
+        .player-container { width: 100%; aspect-ratio: 16 / 9; background-color: #000; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
+        video { width: 100%; height: 100%; object-fit: contain; }
+        
+        .player-header { margin-top: 24px; }
+        .player-title { font-size: 24px; font-weight: bold; margin-bottom: 6px; }
+        .player-stats { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
+        .action-bar { display: flex; gap: 12px; margin-top: 16px; }
+        .action-btn { display: flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 30px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.05); color: #fff; cursor: pointer; font-size: 14px; transition: var(--transition-smooth); }
+        .action-btn:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-2px); }
+        .action-btn.liked { color: #e91e63; background: rgba(233, 30, 99, 0.1); border-color: rgba(233, 30, 99, 0.2); }
+
+        .channel-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding: 18px; border-radius: 16px; }
+        .channel-info-left { display: flex; align-items: center; gap: 14px; }
+        .channel-avatar { width: 48px; height: 48px; border-radius: 50%; background: #27272a; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--accent); }
+        .subscribe-btn { background: #fff; color: #000; border: none; padding: 12px 26px; border-radius: 30px; font-weight: bold; cursor: pointer; transition: var(--transition-smooth); }
+        .subscribe-btn:hover { transform: scale(1.04); background: #f4f4f5; }
+        .subscribe-btn.following { background: #27272a; color: #fff; border: 1px solid rgba(255,255,255,0.05); }
+
+        /* سیستم کامنت‌ها */
+        .comments-section { margin-top: 36px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 24px; }
+        .comment-input-block { display: flex; gap: 12px; margin-bottom: 24px; }
+        .comment-input-block input { flex-grow: 1; background: #141417; border: 1px solid rgba(255,255,255,0.08); border-radius: 25px; padding: 12px 20px; color: white; outline: none; transition: var(--transition-smooth); }
+        .comment-input-block input:focus { border-color: var(--accent); background: #1c1c21; }
+        .comment-input-block button { background: var(--accent); border: none; padding: 0 24px; border-radius: 25px; color: #000; cursor: pointer; font-weight: bold; transition: var(--transition-smooth); }
+        .comment-input-block button:hover { background: var(--accent-hover); transform: scale(1.02); }
+        .comment-item { background: rgba(255,255,255,0.01); padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.03); }
+
+        /* مدال‌ها و پاپ آپ‌ها */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: #141417; padding: 32px; border-radius: 20px; width: 90%; max-width: 460px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .modal-content h3 { margin-bottom: 20px; color: var(--accent); font-size: 20px; }
+        .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 12px; margin-bottom: 18px; background: #1c1c21; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; color: white; outline: none; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; }
+        .modal-btn { padding: 12px 24px; border-radius: 10px; border: none; cursor: pointer; font-weight: bold; transition: var(--transition-smooth); }
+        .modal-btn.primary { background: var(--accent); color: black; }
+        .modal-btn.primary:hover { background: var(--accent-hover); }
+        .modal-btn.secondary { background: #27272a; color: white; }
+        .modal-btn.secondary:hover { background: #3f3f46; }
+
+        #toast { display: none; position: fixed; bottom: 32px; left: 32px; background: var(--accent); color: black; padding: 14px 28px; border-radius: 10px; font-weight: bold; z-index: 2000; box-shadow: 0 10px 25px rgba(0,0,0,0.3); animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) ease; }
+        @keyframes slideIn { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* 📱 چیدمان ریسپانسیو کاملاً جدید و نرم برای موبایل */
+        @media (max-width: 768px) {
+            header { padding: 12px 16px; }
+            .search-bar { display: none; } /* پنهان‌سازی هوشمند نوار سرچ دسکتاپ در موبایل جهت خلوت شدن هدر */
+            .logo { font-size: 20px; }
+            .upload-btn span { display: none; }
+            .upload-btn { padding: 10px; border-radius: 50%; }
+            
+            /* بازطراحی منوی پایین به صورت باکس شیشه‌ای شناور مدرن (مطابق درخواست اصلاح چیدمان) */
+            aside { 
+                position: fixed; 
+                bottom: 16px; 
+                left: 16px; 
+                right: 16px; 
+                width: calc(100% - 32px); 
+                height: 66px; 
+                display: flex; 
+                background: rgba(20, 20, 23, 0.85); 
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                z-index: 999; 
+                border: 1px solid rgba(255,255,255,0.08); 
+                border-radius: 20px;
+                padding: 0;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            }
+            aside a { 
+                flex-direction: column; 
+                gap: 6px; 
+                padding: 8px 0; 
+                font-size: 11px; 
+                flex: 1; 
+                text-align: center; 
+                justify-content: center; 
+                border-right: none;
+                border-bottom: 3px solid transparent;
+            }
+            aside a:hover, aside a.active {
+                border-right-color: transparent;
+                border-bottom-color: var(--accent);
+                padding-right: 0;
+                background: transparent;
+                transform: translateY(-2px);
+            }
+            aside a i { font-size: 16px; }
+            
+            main { padding: 16px; padding-bottom: 100px; }
+            .video-grid { grid-template-columns: 1fr; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast">پیغام سیستم</div>
+
+    <header class="glass-panel">
+        <a href="#" class="logo" onclick="location.reload()"><i class="fa-solid fa-cloud-bolt"></i> Fox Hab</a>
+        <div class="search-bar">
+            <button onclick="handleSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <input type="text" id="searchInput" placeholder="جستجوی واقعی ویدیو...">
+        </div>
+        <div class="header-actions">
+            <button class="upload-btn" onclick="openUploadModal()"><i class="fa-solid fa-arrow-up-from-bracket"></i> <span>آپلود</span></button>
+            <button class="auth-btn" id="authBtn" onclick="openAuthModal()">ورود / عضویت</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside id="sidebar" class="glass-panel">
+            <a href="#" class="active" onclick="changeTab(this, 'برای شما')"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>برای شما</span></a>
+            <a href="#" onclick="changeTab(this, 'شورتز')"><i class="fa-solid fa-bolt"></i> <span>شورتز</span></a>
+            <a href="#" onclick="changeTab(this, 'اکسپلور')"><i class="fa-solid fa-compass"></i> <span>اکسپلور</span></a>
+            <a href="#" onclick="changeTab(this, 'تاریخچه')"><i class="fa-solid fa-clock-rotate-left"></i> <span>تاریخچه</span></a>
+            <a href="#" id="adminTab" style="display:none;" onclick="changeTab(this, 'مدیریت')"><i class="fa-solid fa-user-shield"></i> <span>پنل مدیریت</span></a>
+        </aside>
+
+        <main>
+            <div id="browse-view">
+                <h2 id="page-title">برای شما</h2>
+                <div class="video-grid" id="main-grid"></div>
+            </div>
+
+            <div id="video-view">
+                <button class="back-btn" onclick="closePlayer()"><i class="fa-solid fa-arrow-right"></i> بازگشت</button>
+                <div class="player-container">
+                    <video id="main-player" controls autoplay></video>
+                </div>
+                <div class="player-header">
+                    <h1 class="player-title" id="p-title">عنوان ویدیو</h1>
+                    <p class="player-stats" id="p-stats">۰ بازدید</p>
+                </div>
+                <div class="action-bar">
+                    <button class="action-btn" id="likeBtn" onclick="toggleLike()"><i class="fa-regular fa-heart"></i> <span id="likeCount">لایک</span></button>
+                    <button class="action-btn" onclick="reportVideo()"><i class="fa-regular fa-flag"></i> گزارش تخلف</button>
+                </div>
+                <div class="channel-bar glass-panel">
+                    <div class="channel-info-left">
+                        <div class="channel-avatar"><i class="fa-solid fa-user"></i></div>
+                        <div>
+                            <strong id="p-channel" style="display: block; font-size: 15px;">نام کانال</strong>
+                            <span id="subCount" style="color: var(--text-muted); font-size: 12px;">۰ دنبال‌کننده</span>
+                        </div>
+                    </div>
+                    <button class="subscribe-btn" id="subBtn" onclick="toggleSubscribe()">دنبال کردن</button>
+                </div>
+                <div class="comments-section">
+                    <h3>نظرات کاربران</h3>
+                    <div class="comment-input-block">
+                        <input type="text" id="commentInput" placeholder="نظر خود را بنویسید...">
+                        <button onclick="addComment()">ارسال</button>
+                    </div>
+                    <div id="comments-container"></div>
+                </div>
+            </div>
+
+            <div id="shorts-view">
+                <button class="back-btn" onclick="closePlayer()"><i class="fa-solid fa-arrow-right"></i> بازگشت</button>
+                <div class="shorts-container" style="max-width: 400px; margin: 0 auto;">
+                    <video id="shorts-player" controls loop autoplay></video>
+                    <div class="shorts-actions">
+                        <button class="shorts-action-btn" onclick="toggleLike()"><i class="fa-regular fa-heart"></i><span id="s-likeCount">۰</span></button>
+                        <button class="shorts-action-btn" onclick="reportVideo()"><i class="fa-solid fa-flag"></i></button>
+                    </div>
+                    <div class="shorts-info">
+                        <strong><span id="s-channel">کانال</span></strong>
+                        <p class="shorts-title" id="s-title">توضیحات شورتز</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <h3 id="authModalTitle">ورود به حساب کاربری</h3>
+            <input type="email" id="authEmail" placeholder="ایمیل">
+            <input type="password" id="authPassword" placeholder="رمز عبور">
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="closeModal('authModal')">انصراف</button>
+                <button class="modal-btn primary" id="authSubmitBtn" onclick="handleAuthSubmit()">ورود</button>
+            </div>
+            <p style="margin-top:18px; font-size:13px; cursor:pointer; color:var(--accent); text-align:center;" onclick="toggleAuthMode()" id="authToggleText">حساب ندارید؟ ثبت‌نام کنید</p>
+        </div>
+    </div>
+
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <h3>آپلود ویدیوی جدید</h3>
+            <input type="text" id="uploadTitle" placeholder="عنوان ویدیو">
+            <select id="uploadType">
+                <option value="long">ویدیوی معمولی (Long)</option>
+                <option value="short">ویدیوی کوتاه (Shorts)</option>
+            </select>
+            <select id="uploadCategory">
+                <option value="آموزشی">آموزشی</option>
+                <option value="سرگرمی">سرگرمی</option>
+                <option value="تکنولوژی">تکنولوژی</option>
+                <option value="طبیعت">طبیعت</option>
+            </select>
+            <label style="display:block; margin-bottom:8px; font-size:13px; color:var(--text-muted);">انتخاب فایل ویدیو:</label>
+            <input type="file" id="uploadFile" accept="video/*" onchange="generateThumbnailPreview(this)">
+            <canvas id="thumbnailCanvas" style="display:none; width:100%; max-height:150px; background:#000; border-radius:8px; margin-bottom:15px; object-fit:contain;"></canvas>
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="closeModal('uploadModal')">انصراف</button>
+                <button class="modal-btn primary" onclick="handleVideoUpload()">شروع آپلود واقعی</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // دیتای احراز هویت Supabase شما
+        const SUPABASE_URL = "https://your-project-id.supabase.co";
+        const SUPABASE_ANON_KEY = "your-anon-key-here";
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentUser = null;
+        let currentAuthMode = "login"; 
+        let currentPlayingVideo = null;
+        let generatedThumbnailBlob = null; 
+
+        function showToast(message) {
+            const t = document.getElementById('toast');
+            t.innerText = message;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 3000);
+        }
+
+        async function checkUserSession() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                currentUser = session.user;
+                document.getElementById('authBtn').innerText = "خروج (" + currentUser.email.split('@')[0] + ")";
+                if(currentUser.email === "admin@foxhab.com") {
+                    document.getElementById('adminTab').style.display = 'flex';
+                }
+            } else {
+                currentUser = null;
+                document.getElementById('authBtn').innerText = "ورود / عضویت";
+                document.getElementById('adminTab').style.display = 'none';
+            }
+        }
+
+        function openAuthModal() {
+            if(currentUser) {
+                supabase.auth.signOut();
+                currentUser = null;
+                showToast("از حساب خود خارج شدید");
+                checkUserSession();
+            } else {
+                document.getElementById('authModal').style.display = 'flex';
+            }
+        }
+
+        function toggleAuthMode() {
+            if(currentAuthMode === "login") {
+                currentAuthMode = "signup";
+                document.getElementById('authModalTitle').innerText = "ثبت‌نام حساب کاربری جدید";
+                document.getElementById('authSubmitBtn').innerText = "ثبت‌نام";
+                document.getElementById('authToggleText').innerText = "قبلاً ثبت‌نام کرده‌اید؟ وارد شوید";
+            } else {
+                currentAuthMode = "login";
+                document.getElementById('authModalTitle').innerText = "ورود به حساب کاربری";
+                document.getElementById('authSubmitBtn').innerText = "ورود";
+                document.getElementById('authToggleText').innerText = "حساب ندارید؟ ثبت‌نام کنید";
+            }
+        }
+
+        async function handleAuthSubmit() {
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            if(!email || !password) return showToast("لطفاً فیلدها را پر کنید");
+
+            if(currentAuthMode === "signup") {
+                const { data, error } = await supabase.auth.signUp({ email, password });
+                if(error) return showToast("خطا در ثبت‌نام: " + error.message);
+                showToast("ثبت‌نام موفقیت‌آمیز بود! ایمیل تایید را بررسی کنید.");
+            } else {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if(error) return showToast("خطای ورود: " + error.message);
+                showToast("خوش آمدید!");
+                closeModal('authModal');
+                checkUserSession();
+            }
+        }
+
+        function generateThumbnailPreview(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const video = document.createElement('video');
+            video.src = URL.createObjectURL(file);
+            video.currentTime = 1.5;
+            
+            video.onseeked = function() {
+                const canvas = document.getElementById('thumbnailCanvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = video.videoWidth / 2;
+                canvas.height = video.videoHeight / 2;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                canvas.style.display = 'block';
+                
+                canvas.toBlob((blob) => {
+                    generatedThumbnailBlob = blob;
+                }, 'image/jpeg', 0.8);
+            };
+        }
+
+        function openUploadModal() {
+            if(!currentUser) return showToast("ابتدا باید وارد حساب خود شوید!");
+            document.getElementById('uploadModal').style.display = 'flex';
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        async function handleVideoUpload() {
+            const title = document.getElementById('uploadTitle').value;
+            const type = document.getElementById('uploadType').value;
+            const category = document.getElementById('uploadCategory').value;
+            const file = document.getElementById('uploadFile').files[0];
+
+            if(!title || !file || !generatedThumbnailBlob) return showToast("تکمیل تمام فیلدها الزامی است");
+
+            showToast("در حال آپلود ویدیو و تامنیل...");
+            closeModal('uploadModal');
+
+            try {
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Date.now()}.${fileExt}`;
+                
+                let { error: uploadError } = await supabase.storage.from('videos').upload(fileName, file);
+                if (uploadError) throw uploadError;
+                const videoUrl = supabase.storage.from('videos').getPublicUrl(fileName).data.publicUrl;
+
+                const thumbName = `thumb_${Date.now()}.jpg`;
+                let { error: thumbError } = await supabase.storage.from('thumbnails').upload(thumbName, generatedThumbnailBlob);
+                if (thumbError) throw thumbError;
+                const thumbUrl = supabase.storage.from('thumbnails').getPublicUrl(thumbName).data.publicUrl;
+
+                const { error: dbError } = await supabase.from('videos').insert([{
+                    title,
+                    type,
+                    category,
+                    video_url: videoUrl,
+                    thumbnail_url: thumbUrl,
+                    user_id: currentUser.id,
+                    channel_name: currentUser.email.split('@')[0],
+                    views_count: 0
+                }]);
+
+                if (dbError) throw dbError;
+                showToast("ویدیو با موفقیت آپلود و منتشر شد!");
+                fetchVideosFromServer('برای شما');
+
+            } catch (err) {
+                showToast("خطا در فرآیند آپلود: " + err.message);
+            }
+        }
+
+        async function fetchVideosFromServer(tabName, searchQuery = "") {
+            const grid = document.getElementById('main-grid');
+            document.getElementById('video-view').style.display = 'none';
+            document.getElementById('shorts-view').style.display = 'none';
+            document.getElementById('browse-view').style.display = 'block';
+
+            grid.innerHTML = `<div class="status-message"><p>در حال دریافت اطلاعات از دیتابیس واقعی...</p></div>`;
+            grid.style.display = 'block';
+
+            try {
+                let queryBuilder = supabase.from('videos').select('*');
+
+                if(tabName === 'شورتز') {
+                    queryBuilder = queryBuilder.eq('type', 'short');
+                } else if(tabName === 'برای شما') {
+                    queryBuilder = queryBuilder.order('views_count', { ascending: false });
+                } else if(tabName === 'تاریخچه') {
+                    if(!currentUser) {
+                        grid.innerHTML = `<div class="status-message">برای مشاهده تاریخچه ابتدا لاگین کنید</div>`;
+                        return;
+                    }
+                    let { data: hist } = await supabase.from('watch_history').select('video_id').eq('user_id', currentUser.id);
+                    const vIds = hist.map(h => h.video_id);
+                    queryBuilder = queryBuilder.in('id', vIds);
+                } else if(tabName === 'مدیریت') {
+                    let { data: reps } = await supabase.from('reports').select('video_id');
+                    const rIds = reps.map(r => r.video_id);
+                    queryBuilder = queryBuilder.in('id', rIds);
+                }
+
+                if(searchQuery) {
+                    queryBuilder = queryBuilder.ilike('title', `%${searchQuery}%`);
+                }
+
+                const { data: videos, error } = await queryBuilder;
+                if(error) throw error;
+
+                if (!videos || videos.length === 0) {
+                    grid.innerHTML = `<div class="status-message"><p>ویدیویی یافت نشد.</p></div>`;
+                    return;
+                }
+
+                grid.style.display = 'grid';
+                grid.innerHTML = '';
+                
+                videos.forEach((video) => {
+                    const isShort = video.type === 'short';
+                    const cardClass = isShort ? 'video-card short' : 'video-card';
+                    const badgeHTML = isShort ? `<div class="shorts-badge"><i class="fa-solid fa-bolt"></i> شورتز</div>` : '';
+                    
+                    const cardHTML = `
+                        <div class="${cardClass}" onclick="openVideo('${video.id}')">
+                            ${badgeHTML}
+                            <div class="thumbnail" style="background-image: url('${video.thumbnail_url || 'https://via.placeholder.com/280x165'}')">
+                                <i class="fa-solid fa-play play-icon"></i>
+                            </div>
+                            <div class="video-info">
+                                <h3 class="video-title">${video.title}</h3>
+                                <p class="channel-name">${video.channel_name}</p>
+                                <p class="views-time">${video.views_count} بازدید • واقعی</p>
+                            </div>
+                        </div>
+                    `;
+                    grid.innerHTML += cardHTML;
+                });
+
+            } catch (err) {
+                grid.innerHTML = `<div class="status-message">خطا در برقراری ارتباط با دیتابیس: ${err.message}</div>`;
+            }
+        }
+
+        async function openVideo(videoId) {
+            document.getElementById('browse-view').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            try {
+                const { data: video, error } = await supabase.from('videos').select('*').eq('id', videoId).single();
+                if(error) throw error;
+                currentPlayingVideo = video;
+
+                await supabase.from('videos').update({ views_count: video.views_count + 1 }).eq('id', video.id);
+
+                if(currentUser) {
+                    await supabase.from('watch_history').insert([{ user_id: currentUser.id, video_id: video.id }]);
+                }
+
+                if(video.type === 'long') {
+                    document.getElementById('video-view').style.display = 'block';
+                    document.getElementById('p-title').innerText = video.title;
+                    document.getElementById('p-stats').innerText = `${video.views_count + 1} بازدید واقعی • دسته‌بندی: ${video.category}`;
+                    document.getElementById('p-channel').innerText = video.channel_name;
+                    document.getElementById('main-player').src = video.video_url;
+                    
+                    loadComments(video.id);
+                    updateLikeAndSubUI();
+                } else {
+                    document.getElementById('shorts-view').style.display = 'block';
+                    document.getElementById('s-title').innerText = video.title;
+                    document.getElementById('s-channel').innerText = video.channel_name;
+                    document.getElementById('shorts-player').src = video.video_url;
+                }
+            } catch (err) {
+                showToast("خطا در بارگذاری ویدیو: " + err.message);
+            }
+        }
+
+        async function updateLikeAndSubUI() {
+            const { count: likes } = await supabase.from('likes').select('*', { count: 'exact', head: true }).eq('video_id', currentPlayingVideo.id);
+            document.getElementById('likeCount').innerText = likes + " لایک";
+            document.getElementById('s-likeCount').innerText = likes;
+
+            const { count: subs } = await supabase.from('followers').select('*', { count: 'exact', head: true }).eq('channel_owner_id', currentPlayingVideo.user_id);
+            document.getElementById('subCount').innerText = subs + " دنبال‌کننده واقعی";
+        }
+
+        async function toggleLike() {
+            if(!currentUser) return showToast("برای لایک کردن ابتدا وارد شوید");
+            const { data } = await supabase.from('likes').select('*').eq('user_id', currentUser.id).eq('video_id', currentPlayingVideo.id);
+            
+            if(data && data.length > 0) {
+                await supabase.from('likes').delete().eq('user_id', currentUser.id).eq('video_id', currentPlayingVideo.id);
+                showToast("لایک برداشته شد");
+            } else {
+                await supabase.from('likes').insert([{ user_id: currentUser.id, video_id: currentPlayingVideo.id }]);
+                showToast("ویدیو لایک شد!");
+            }
+            updateLikeAndSubUI();
+        }
+
+        async function toggleSubscribe() {
+            if(!currentUser) return showToast("ابتدا وارد حساب خود شوید");
+            if(currentUser.id === currentPlayingVideo.user_id) return showToast("شما نمی‌توانید کانال خود را دنبال کنید!");
+
+            const { data } = await supabase.from('followers').select('*').eq('follower_id', currentUser.id).eq('channel_owner_id', currentPlayingVideo.user_id);
+
+            if(data && data.length > 0) {
+                await supabase.from('followers').delete().eq('follower_id', currentUser.id).eq('channel_owner_id', currentPlayingVideo.user_id);
+                showToast("لغو دنبال کردن انجام شد");
+            } else {
+                await supabase.from('followers').insert([{ follower_id: currentUser.id, channel_owner_id: currentPlayingVideo.user_id }]);
+                showToast("کانال دنبال شد!");
+            }
+            updateLikeAndSubUI();
+        }
+
+        async function loadComments(videoId) {
+            const container = document.getElementById('comments-container');
+            container.innerHTML = "در حال بارگذاری نظرات...";
+            
+            const { data: comments, error } = await supabase.from('comments').select('*').eq('video_id', videoId).order('id', { ascending: false });
+            if(error) return container.innerHTML = "خطا در دریافت کامنت‌ها";
+            
+            container.innerHTML = "";
+            comments.forEach(c => {
+                container.innerHTML += `
+                    <div class="comment-item">
+                        <strong style="color:var(--accent); font-size:13px;">${c.user_email.split('@')[0]}:</strong>
+                        <p style="margin-top:5px; font-size:14px;">${c.comment_text}</p>
+                    </div>
+                `;
+            });
+        }
+
+        async function addComment() {
+            if(!currentUser) return showToast("برای نوشتن نظر ابتدا وارد شوید");
+            const txt = document.getElementById('commentInput').value;
+            if(!txt) return;
+
+            const { error } = await supabase.from('comments').insert([{
+                video_id: currentPlayingVideo.id,
+                user_id: currentUser.id,
+                user_email: currentUser.email,
+                comment_text: txt
+            }]);
+
+            if(error) return showToast("خطا در ارسال نظر");
+            document.getElementById('commentInput').value = "";
+            showToast("نظر شما ثبت شد");
+            loadComments(currentPlayingVideo.id);
+        }
+
+        async function reportVideo() {
+            if(!currentUser) return showToast("برای گزارش ابتدا وارد حساب خود شوید");
+            const { error } = await supabase.from('reports').insert([{ user_id: currentUser.id, video_id: currentPlayingVideo.id }]);
+            if(error) return showToast("قبلاً گزارش داده‌اید یا خطایی رخ داده");
+            showToast("گزارش شما ثبت شد و توسط مدیریت بررسی می‌شود.");
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value;
+            fetchVideosFromServer('جستجو', query);
+        }
+
+        function closePlayer() {
+            document.getElementById('main-player').pause();
+            document.getElementById('shorts-player').pause();
+            document.getElementById('video-view').style.display = 'none';
+            document.getElementById('shorts-view').style.display = 'none';
+            document.getElementById('browse-view').style.display = 'block';
+        }
+
+        function changeTab(element, tabName) {
+            const links = document.querySelectorAll('#sidebar a');
+            links.forEach(link => link.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('page-title').innerText = tabName;
+            fetchVideosFromServer(tabName);
+        }
+
+        window.onload = () => {
+            checkUserSession();
+            fetchVideosFromServer('برای شما');
+        };
+    </script>
+</body>
+</html>
